@@ -50,8 +50,8 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
-      - run: npm install -g firebase-tools
+          java-version: 25
+      - run: npm install -g firebase-tools@16
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e:auth
@@ -80,8 +80,8 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
-      - run: npm install -g firebase-tools
+          java-version: 25
+      - run: npm install -g firebase-tools@16
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:rules
 

@@ -1,8 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
 // Viajes con cuenta contra los emuladores de Firebase (Auth + Firestore, con las reglas reales):
-// login, sincronización entre dispositivos, cerrar sesión y eliminar la cuenta. Requiere Java 21+
-// y firebase-tools (npm i -g firebase-tools). Aparte de `pnpm test:e2e` (que corre como invitado).
+// login, sincronización entre dispositivos, cerrar sesión y eliminar la cuenta. Requiere Java 25+
+// y firebase-tools (npm i -g firebase-tools@16). Aparte de `pnpm test:e2e` (que corre como invitado).
 //   pnpm test:e2e:auth
 const PROJECT = "demo-watch-order";
 const BUILD_ENV = [
