@@ -183,3 +183,22 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/*
+ * App nativa (vite.config.ts marca <html data-native>): la web ocupa toda la pantalla, también bajo la
+ * barra de estado y el indicador de inicio.
+ */
+:root[data-native] .app-header {
+  height: calc(58px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+:root[data-native] .below-header {
+  top: calc(58px + env(safe-area-inset-top));
+}
+:root[data-native] #root {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+:root[data-native] {
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+}

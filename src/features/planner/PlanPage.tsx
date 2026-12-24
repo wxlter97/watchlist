@@ -1,3 +1,5 @@
+import { siteOrigin } from "../../lib/platform";
+import { saveFile } from "../../lib/share";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
@@ -237,17 +239,14 @@ function ExportSection({ plan, days }: { plan: PlanDoc; days: PlanDay[] }) {
   };
 
   const download = () => {
-    const ics = buildIcs(plan.name, planEvents({ ...plan, lang }, days, nameOf, location.origin));
-    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: `${plan.name.replace(/[^\p{L}\p{N}]+/gu, "-")}.ics` });
-    a.click();
-    URL.revokeObjectURL(url);
+    const ics = buildIcs(plan.name, planEvents({ ...plan, lang }, days, nameOf, siteOrigin()));
+    saveFile(ics, `${plan.name.replace(/[^\p{L}\p{N}]+/gu, "-")}.ics`, "text/calendar");
     if (!plan.calendarExported) savePlan({ ...plan, calendarExported: true });
   };
 
   const feedUrl =
     user && profileId && plan.feedToken
-      ? `${location.origin}/api/calendar/${plan.id}.ics?${new URLSearchParams({ u: user.uid, p: profileId, k: plan.feedToken })}`
+      ? `${siteOrigin()}/api/calendar/${plan.id}.ics?${new URLSearchParams({ u: user.uid, p: profileId, k: plan.feedToken })}`
       : undefined;
 
   const copy = async (text: string) => {

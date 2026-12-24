@@ -1,3 +1,4 @@
+import { apiUrl } from "./platform";
 import type { Lang } from "./types";
 
 // Tarjetas compartibles (SPEC §9.4): imagen de /api/og, compartida con la Web Share API o,
@@ -15,7 +16,7 @@ export function cardUrl(params: CardParams, lang: Lang): string {
   for (const [key, value] of Object.entries({ ...params, lang })) {
     if (value !== undefined && value !== "") search.set(key, String(value));
   }
-  return `/api/og?${search}`;
+  return apiUrl(`/api/og?${search}`);
 }
 
 /** La tarjeta como PNG. Un fallo de red o del servidor se reintenta una vez (arranque en frío). */
@@ -46,6 +47,7 @@ function tryFile(blob: Blob, name: string): File | undefined {
 export type ShareResult = "shared" | "downloaded" | "cancelled";
 
 export async function shareCard(url: string, { title, text, fileName }: { title: string; text: string; fileName: string }): Promise<ShareResult> {
+  if (__NATIVE__) return (await import("./native/share")).shareImage(url, { title, text, fileName });
   const blob = await fetchCard(url);
   // Algunos navegadores no tienen el constructor File: sin él se descarga igual.
   const file = tryFile(blob, `${fileName}.png`);
@@ -64,4 +66,30 @@ export async function shareCard(url: string, { title, text, fileName }: { title:
   a.click();
   setTimeout(() => URL.revokeObjectURL(href), 1000);
   return "downloaded";
+}
+
+export const canShareLink = (): boolean => __NATIVE__ || typeof navigator.share === "function";
+
+/** Comparte un enlace con el menú del sistema. Cancelar no es un error. */
+export async function shareLink(link: { title: string; url: string }): Promise<void> {
+  if (__NATIVE__) return (await import("./native/share")).shareUrl(link);
+  await navigator.share(link).catch(() => undefined);
+}
+
+/**
+ * Entrega un archivo de texto: descarga en la web, menú de compartir (Guardar en Archivos…) en la app.
+ * El enlace va en la página y la URL se libera un poco después: con el enlace suelto o liberada al
+ * instante, algunos navegadores pierden la descarga.
+ */
+export function saveFile(content: string, fileName: string, type: string) {
+  if (__NATIVE__) {
+    void import("./native/share").then((m) => m.shareText(content, fileName)).catch((err: unknown) => console.error("[share]", err));
+    return;
+  }
+  const href = URL.createObjectURL(new Blob([content], { type }));
+  const a = Object.assign(document.createElement("a"), { href, download: fileName, hidden: true });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 10_000);
 }

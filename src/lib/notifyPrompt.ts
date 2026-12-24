@@ -1,4 +1,5 @@
 import { pushSupport } from "./pushSupport";
+import { setLocalAlerts, useLocalAlerts } from "./native/alertsStore";
 import { setNotification, useSettings } from "./settings";
 import { useSession } from "./session";
 import { showToast } from "./toasts";
@@ -8,7 +9,27 @@ import { showToast } from "./toasts";
 
 const ASKED_KEY = "watch-order:push-offered";
 
+/** En la app nativa: avisos programados por el teléfono, sin cuenta. */
+function offerLocalAlerts(t: (key: string) => string) {
+  if (useLocalAlerts.getState().enabled) return;
+  try {
+    if (localStorage.getItem(ASKED_KEY)) return;
+    localStorage.setItem(ASKED_KEY, "1");
+  } catch {
+    return;
+  }
+  showToast({
+    message: t("notifications.offer"),
+    action: {
+      label: t("notifications.enable"),
+      onClick: () => void setLocalAlerts(true).then((ok) => ok || showToast({ message: t("notifications.native.denied") })),
+    },
+    duration: 10_000,
+  });
+}
+
 export function offerReleaseAlerts(t: (key: string) => string) {
+  if (__NATIVE__) return offerLocalAlerts(t);
   const uid = useSession.getState().user?.uid;
   if (!uid || useSettings.getState().notifications.releases) return;
   const support = pushSupport();

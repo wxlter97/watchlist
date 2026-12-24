@@ -61,6 +61,7 @@ const SIGN_IN_ERRORS: Record<string, string> = {
   "auth/user-disabled": "disabled",
   "auth/operation-not-supported-in-this-environment": "environment",
   "auth/web-storage-unsupported": "environment",
+  "native/not-configured": "native",
 };
 
 function AuthError() {

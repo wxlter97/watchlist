@@ -3,6 +3,8 @@
 
 /** Versión de la app (package.json), inyectada por Vite. */
 declare const __APP_VERSION__: string;
+/** true solo al compilar la app nativa (`vite build --mode native`). */
+declare const __NATIVE__: boolean;
 
 interface ImportMetaEnv {
   readonly VITE_FIREBASE_API_KEY: string;
@@ -16,6 +18,10 @@ interface ImportMetaEnv {
   readonly VITE_DONATE_URL?: string;
   /** "1" conecta Auth y Firestore a los emuladores locales. */
   readonly VITE_FIREBASE_EMULATORS?: string;
+  /** App nativa: dominio donde viven /api y los enlaces públicos (.env.native). */
+  readonly VITE_API_BASE?: string;
+  /** App nativa: ID de cliente OAuth de iOS (…apps.googleusercontent.com). Sin él no se puede iniciar sesión. */
+  readonly VITE_GOOGLE_IOS_CLIENT_ID?: string;
 }
 
 // Generados por catalogData() en vite.config.ts a partir de src/data/ (ver src/lib/catalog.ts).

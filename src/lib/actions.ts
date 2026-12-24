@@ -1,4 +1,5 @@
 import { track } from "./analytics";
+import { haptic } from "./haptics";
 import i18n from "./i18n";
 import { externalUrl } from "./externalLinks";
 import { seasonsPatch } from "./episodes";
@@ -15,6 +16,7 @@ const FIRST_WATCHED_KEY = "watch-order:first-watched";
 export function setTitleStatus(title: Title, status: WatchStatus | null) {
   const wasWatched = useProgressStore.getState().progress[title.id]?.status === "watched";
   useProgressStore.getState().setStatus(title.id, status);
+  haptic(status === "watched" && !wasWatched ? "success" : "light");
   if (status === "watched" && !wasWatched) {
     track("title_watched", { kind: title.kind });
     // Activación: la primera vez que este dispositivo marca algo como visto.
@@ -44,6 +46,7 @@ export function setUnitWatched(title: Title, season: number | undefined, watched
   const store = useProgressStore.getState();
   const patch = seasonsPatch(title, store.progress[title.id], [season], watched);
   if (!patch) return;
+  haptic(watched ? "success" : "light");
   if (patch.status === null) store.setStatus(title.id, null);
   else store.updateProgress(title.id, { episodes: patch.episodes, status: patch.status });
 }
@@ -78,6 +81,7 @@ export function markUnitsWatched(units: readonly { title: Title; season?: number
       updatedAt: now,
     };
   }
+  if (Object.keys(changes).length) haptic("success");
   applyMany(changes);
   return before;
 }

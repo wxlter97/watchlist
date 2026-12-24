@@ -10,6 +10,8 @@ import { useProgressStore, type ProgressData } from "../../lib/progressStore";
 import { useSession } from "../../lib/session";
 import { disablePush, enablePush, hasPushToken, pushSupport, type PushSupport } from "../../lib/push";
 import { setExternalLink, setNotification, updateSettings, useSettings, type ExternalLinks, type NotificationSettings } from "../../lib/settings";
+import { setLocalAlerts, useLocalAlerts } from "../../lib/native/alertsStore";
+import { saveFile } from "../../lib/share";
 import { setTheme, useTheme } from "../../lib/theme";
 import { showToast } from "../../lib/toasts";
 
@@ -19,19 +21,7 @@ const REGIONS = [
   "MX", "NI", "PA", "PE", "PR", "PT", "PY", "SV", "US", "UY", "VE",
 ];
 
-/**
- * Baja un JSON. El enlace va en la página y la URL se libera un poco después: con el enlace suelto o
- * liberada al instante, algunos navegadores pierden la descarga.
- */
-function downloadJson(data: unknown, fileName: string) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: fileName });
-  a.hidden = true;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
+const downloadJson = (data: unknown, fileName: string) => saveFile(JSON.stringify(data, null, 2), fileName, "application/json");
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -235,6 +225,38 @@ export function DataSection() {
 }
 
 export function NotificationsSection() {
+  return __NATIVE__ ? <LocalAlertsSection /> : <PushSection />;
+}
+
+/** App nativa: los avisos los programa el teléfono, también como invitado. */
+function LocalAlertsSection() {
+  const { t } = useLang();
+  const enabled = useLocalAlerts((s) => s.enabled);
+  const [denied, setDenied] = useState(false);
+  return (
+    <section>
+      <SectionLabel>{t("notifications.title")}</SectionLabel>
+      {denied && (
+        <div className="mb-3">
+          <Notice tone="error">
+            <p>{t("notifications.native.denied")}</p>
+          </Notice>
+        </div>
+      )}
+      <div className="border-2 border-line bg-surface">
+        <Row label={t("notifications.types.releases")} hint={t("notifications.native.hint")}>
+          <Toggle
+            checked={enabled}
+            label={t("notifications.types.releases")}
+            onChange={(v) => void setLocalAlerts(v).then((ok) => setDenied(!ok))}
+          />
+        </Row>
+      </div>
+    </section>
+  );
+}
+
+function PushSection() {
   const { t } = useLang();
   const uid = useSession((s) => s.user?.uid);
   const notifications = useSettings((s) => s.notifications);

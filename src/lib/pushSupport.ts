@@ -11,10 +11,13 @@ export function isIos(): boolean {
 }
 
 export function isStandalone(): boolean {
+  if (__NATIVE__) return true;
   return matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
 export function pushSupport(): PushSupport {
+  // La app nativa usa avisos del propio teléfono (native/alertsStore.ts), no push.
+  if (__NATIVE__) return "unsupported";
   if (!VAPID_KEY) return "unconfigured";
   const capable = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   if (isIos() && !isStandalone()) return "ios-install";

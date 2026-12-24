@@ -3,6 +3,8 @@ import { track } from "../lib/analytics";
 import { Link } from "react-router";
 import { useCatalogIndex } from "../lib/catalog";
 import { useLang } from "../lib/i18n";
+import { siteOrigin } from "../lib/platform";
+import { canShareLink, shareLink } from "../lib/share";
 import { useProgressStore } from "../lib/progressStore";
 import { useSession } from "../lib/session";
 import { buildSnapshot, publicShareUrl, type ShareDoc, type ShareTarget } from "../lib/shares";
@@ -36,7 +38,7 @@ export function ShareLinkButton({ target, title, label }: { target: ShareTarget;
     );
   }
 
-  const url = share ? publicShareUrl(location.origin, share.id, lang) : "";
+  const url = share ? publicShareUrl(siteOrigin(), share.id, lang) : "";
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -58,8 +60,8 @@ export function ShareLinkButton({ target, title, label }: { target: ShareTarget;
           <Button variant="primary" onClick={() => void copy()}>
             {t("planner.copyLink")}
           </Button>
-          {typeof navigator.share === "function" && (
-            <Button onClick={() => void navigator.share({ title, url }).catch(() => undefined)}>{t("share.share")}</Button>
+          {canShareLink() && (
+            <Button onClick={() => void shareLink({ title, url })}>{t("share.share")}</Button>
           )}
           <Button onClick={() => setShare(null)}>{t("common.close")}</Button>
         </div>
