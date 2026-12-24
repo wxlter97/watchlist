@@ -14,6 +14,7 @@ const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, n
   lazy(() => load().then((m) => ({ default: m[name] })));
 // Lo que se abre desde el Hub se descarga apenas la página termina de cargar, para que
 // navegar siga siendo inmediato (después el service worker lo tiene en caché).
+const NativeSync = __NATIVE__ ? page(() => import("./features/native/NativeSync"), "NativeSync") : undefined;
 const loadFranchise = () => import("./features/franchise/FranchisePage");
 const loadTitle = () => import("./features/detail/TitlePage");
 const loadRoute = () => import("./features/routes/RoutePage");
@@ -194,7 +195,7 @@ function Layout() {
   return (
     <div className="flex min-h-dvh flex-col [--gutter:max(1rem,calc((100vw-48rem)/2+1rem))] lg:[--gutter:max(1rem,calc((100vw-72rem)/2+1rem))]">
       {/* Fondo y línea de punta a punta; el contenido sigue alineado a la columna (--gutter). */}
-      <header className="sticky top-0 z-20 flex h-[58px] items-center justify-between gap-3 border-b-2 border-line bg-bg px-[var(--gutter)]">
+      <header className="app-header sticky top-0 z-20 flex h-[58px] items-center justify-between gap-3 border-b-2 border-line bg-bg px-[var(--gutter)]">
         <Link to="/" className="flex min-w-0 items-center gap-2">
           <AppMark size={30} />
           {/* En pantallas angostas no cabe junto a los accesos: queda el ícono (y el nombre para lectores). */}
@@ -243,6 +244,7 @@ function Layout() {
       <Toaster />
       <ConsentBanner />
       <Suspense fallback={null}>
+        {NativeSync && <NativeSync />}
         <PlanSync />
         <AchievementSync />
         <GroupSync />

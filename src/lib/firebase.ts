@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { connectAuthEmulator, getAuth } from "firebase/auth";
+import { connectAuthEmulator, getAuth, indexedDBLocalPersistence, initializeAuth } from "firebase/auth";
 import {
   connectFirestoreEmulator,
   initializeFirestore,
@@ -26,7 +26,8 @@ export const firebaseApp = initializeApp({
   appId: env.VITE_FIREBASE_APP_ID,
 });
 
-export const auth = getAuth(firebaseApp);
+// En la app nativa no hay popup ni redirect: getAuth intentaría preparar su iframe y se quedaría esperando.
+export const auth = __NATIVE__ ? initializeAuth(firebaseApp, { persistence: indexedDBLocalPersistence }) : getAuth(firebaseApp);
 
 // Offline-first (SPEC §2.1): caché persistente en IndexedDB compartida entre pestañas.
 // Firestore encola las escrituras sin conexión y las sincroniza al volver.

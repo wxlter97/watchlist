@@ -143,7 +143,8 @@
       "tooMany": "Demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo.",
       "disabled": "Esta cuenta de Google está deshabilitada en Watch Order. Escríbeme a work@wxlter.dev si crees que es un error.",
       "environment": "Este navegador no permite iniciar sesión (por ejemplo, en modo privado o con el almacenamiento bloqueado). Prueba en otra ventana o navegador.",
-      "other": "No se pudo iniciar sesión ({{code}}). Inténtalo de nuevo; si sigue fallando, escríbeme a work@wxlter.dev."
+      "other": "No se pudo iniciar sesión ({{code}}). Inténtalo de nuevo; si sigue fallando, escríbeme a work@wxlter.dev.",
+      "native": "El inicio de sesión todavía no está configurado en la app de iPhone. Mientras tanto, tu progreso se guarda en este teléfono."
     },
     "profiles": "Perfiles",
     "profilesHint": "Cada perfil lleva su propio progreso. Útil si comparten la cuenta.",
@@ -668,7 +669,11 @@
     "offer": "¿Te aviso cuando se estrene algo de esta franquicia?",
     "offerIos": "Para recibir avisos de estrenos en iPhone, instala la app en tu pantalla de inicio y actívalos en Cuenta.",
     "enable": "Avisarme",
-    "notGranted": "No se activaron las notificaciones: hace falta tu permiso. Si lo bloqueaste antes, actívalo en los ajustes del navegador para este sitio."
+    "notGranted": "No se activaron las notificaciones: hace falta tu permiso. Si lo bloqueaste antes, actívalo en los ajustes del navegador para este sitio.",
+    "native": {
+      "hint": "El día del estreno y una semana antes, de las franquicias que sigues. Los programa este iPhone, incluso sin conexión.",
+      "denied": "iOS no permite avisos de Watch Order. Actívalos en Ajustes → Notificaciones → Watch Order."
+    }
   },
   "recaps": {
     "title": "Lo que necesitas recordar",

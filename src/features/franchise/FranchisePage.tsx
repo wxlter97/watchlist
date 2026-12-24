@@ -297,7 +297,7 @@ function SectionHeader({
   const { t } = useLang();
   const s = summarize(items, isWatched);
   return (
-    <div className="sticky top-[58px] z-10 -mx-4 flex items-baseline justify-between border-b-[3px] border-line bg-bg px-4 pt-3 pb-2">
+    <div className="below-header sticky top-[58px] z-10 -mx-4 flex items-baseline justify-between border-b-[3px] border-line bg-bg px-4 pt-3 pb-2">
       <h3 className="display text-[25px]">{label}</h3>
       <span className="label text-muted tabular-nums">{t("progress.count", { watched: s.watched, total: s.total })}</span>
     </div>

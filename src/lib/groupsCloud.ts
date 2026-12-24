@@ -13,6 +13,7 @@ import {
   type FirestoreDataConverter,
   type QueryDocumentSnapshot,
 } from "firebase/firestore";
+import { apiFetch } from "./platform";
 import { auth, db } from "./firebase";
 import { newInviteCode, type GroupDoc, type GroupProgressDoc } from "./groups";
 
@@ -148,7 +149,7 @@ export function publishWatched(groupId: string, uid: string, changes: { add: Rec
 export async function joinGroup(groupId: string, code: string, profileId: string, name: string): Promise<"ok" | "invalid" | "full" | "rateLimited" | "error"> {
   const token = await auth.currentUser?.getIdToken();
   if (!token) return "error";
-  const res = await fetch("/api/groups/join", {
+  const res = await apiFetch("/api/groups/join", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({ groupId, code, profileId, name }),

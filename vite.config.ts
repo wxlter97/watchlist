@@ -249,6 +249,18 @@ function catalogData(): Plugin {
 }
 
 /**
+ * El HTML de la app nativa: marcado desde el primer pintado (márgenes de la barra de estado, ver
+ * index.css) y sin la portada en texto, que es para buscadores.
+ */
+function nativeHtml(): Plugin {
+  return {
+    name: "watch-order-native-html",
+    transformIndexHtml: (html) =>
+      html.replace('<html lang="es">', '<html lang="es" data-native>').replace(/<section id="shell-home"[\s\S]*?<\/section>/, ""),
+  };
+}
+
+/**
  * Metadatos de la portada en el HTML estático (el resto de páginas públicas las arma
  * api/page.ts): canonical y Open Graph con URL absoluta, Twitter Card y JSON-LD. El dominio sale
  * de SITE_URL / VITE_SITE_URL o, en Vercel, del dominio de producción; sin él se omite lo
@@ -318,14 +330,16 @@ export default defineConfig(({ mode }) => {
 
   return {
     // La versión de package.json, visible en el pie y en el asunto del correo de contacto.
-    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+    define: { __APP_VERSION__: JSON.stringify(pkg.version), __NATIVE__: JSON.stringify(mode === "native") },
     plugins: [
       apiDevServer(),
-      seoHead(),
+      mode === "native" ? nativeHtml() : seoHead(),
       catalogData(),
       react(),
       tailwindcss(),
       VitePWA({
+        // La app nativa trae todos los archivos dentro: no necesita service worker.
+        disable: mode === "native",
         registerType: "autoUpdate",
         // El registro lo hace src/lib/updates.ts: revisa versiones nuevas y recarga solo.
         injectRegister: false,
@@ -405,6 +419,7 @@ export default defineConfig(({ mode }) => {
       }),
     ],
     build: {
+      outDir: mode === "native" ? "dist-native" : "dist",
       // El chunk de Firebase (Firestore con caché persistente) ronda los 620 kB por sí solo.
       chunkSizeWarningLimit: 650,
       rolldownOptions: {

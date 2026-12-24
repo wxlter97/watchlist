@@ -1,3 +1,5 @@
+import { siteOrigin } from "../../lib/platform";
+import { canShareLink, shareLink } from "../../lib/share";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
@@ -42,7 +44,7 @@ function GroupDetail({ group }: { group: GroupDoc }) {
   const isOwner = group.ownerUid === uid;
   const myProfile = group.members[uid];
   const initials = (u: string) => (group.memberNames[u] ?? "?").slice(0, 2).toUpperCase();
-  const link = inviteUrl(location.origin, group.id, group.inviteCode);
+  const link = inviteUrl(siteOrigin(), group.id, group.inviteCode);
 
   const copy = async () => {
     try {
@@ -181,8 +183,8 @@ function GroupDetail({ group }: { group: GroupDoc }) {
             <Button variant="primary" onClick={() => void copy()}>
               {t("planner.copyLink")}
             </Button>
-            {typeof navigator.share === "function" && (
-              <Button onClick={() => void navigator.share({ title: group.name, url: link }).catch(() => undefined)}>{t("share.share")}</Button>
+            {canShareLink() && (
+              <Button onClick={() => void shareLink({ title: group.name, url: link })}>{t("share.share")}</Button>
             )}
             {isOwner && <Button onClick={() => regenerateInvite(group.id)}>{t("groups.newCode")}</Button>}
           </div>

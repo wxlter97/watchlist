@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiFetch } from "./platform";
 import type { Title } from "./types";
 
 // Cliente de las funciones /api (SPEC §7). Caché en memoria por URL; el service worker
@@ -47,7 +48,7 @@ const cache = new Map<string, Promise<unknown>>();
 async function getJson<T>(url: string): Promise<T> {
   let pending = cache.get(url) as Promise<T> | undefined;
   if (!pending) {
-    pending = fetch(url).then(async (res) => {
+    pending = apiFetch(url).then(async (res) => {
       if (!res.ok) throw new Error(`${res.status}`);
       return (await res.json()) as T;
     });

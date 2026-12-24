@@ -2,6 +2,7 @@ import {
   getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithPopup,
   signInWithRedirect,
   deleteUser,
@@ -78,7 +79,7 @@ let started = false;
 export function startAuth() {
   if (started) return;
   started = true;
-  getRedirectResult(auth).catch((err) => set({ authError: authErrorCode(err) }));
+  if (!__NATIVE__) getRedirectResult(auth).catch((err) => set({ authError: authErrorCode(err) }));
   onAuthStateChanged(auth, (user) => {
     if (user) return enterAccount(user);
     stop(authUnsubs);
@@ -349,10 +350,26 @@ function redirect(provider: GoogleAuthProvider) {
   return signInWithRedirect(auth, provider);
 }
 
+/** App nativa: Google no permite iniciar sesión dentro de la app; lo hace la hoja segura del sistema. */
+async function signInNative() {
+  const clientId = import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID;
+  if (!clientId) return set({ authError: "native/not-configured" });
+  try {
+    const { WatchOrder } = await import("./native/bridge");
+    const { idToken, accessToken } = await WatchOrder.googleSignIn({ clientId });
+    setAccountHint();
+    await signInWithCredential(auth, GoogleAuthProvider.credential(idToken, accessToken));
+  } catch (err) {
+    const code = authErrorCode(err);
+    if (code !== "cancelled") set({ authError: code });
+  }
+}
+
 /** Login con Google: popup, o redirect en la PWA instalada y si el popup está bloqueado. */
 export async function signIn() {
   const provider = new GoogleAuthProvider();
   set({ authError: undefined });
+  if (__NATIVE__) return signInNative();
   // Con emuladores también redirect: es el flujo de la PWA instalada y funciona en navegadores
   // embebidos que no abren popups.
   if (isStandalone() || import.meta.env.VITE_FIREBASE_EMULATORS === "1") return redirect(provider);

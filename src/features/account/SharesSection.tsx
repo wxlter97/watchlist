@@ -1,3 +1,4 @@
+import { siteOrigin } from "../../lib/platform";
 import { SectionLabel } from "../../components/ui";
 import { franchiseMetaById } from "../../lib/catalog";
 import { useLang } from "../../lib/i18n";
@@ -27,7 +28,7 @@ export function SharesSection() {
       <SectionLabel>{t("shareLink.yours")}</SectionLabel>
       <ul className="divide-y-2 divide-line-soft border-2 border-line bg-surface">
         {shares.map((share) => {
-          const url = publicShareUrl(location.origin, share.id, lang);
+          const url = publicShareUrl(siteOrigin(), share.id, lang);
           const franchise = franchiseMetaById.get(share.franchiseId);
           const profile = profiles.find((p) => p.id === share.profileId);
           return (

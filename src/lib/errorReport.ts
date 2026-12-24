@@ -2,6 +2,8 @@
 // escribe en los logs de Vercel. Solo mensaje, pila, ruta (sin query ni hash) y navegador.
 // Nada de la cuenta ni del progreso. Máximo 5 distintos por carga de página.
 
+import { apiFetch } from "./platform";
+
 const seen = new Set<string>();
 
 export function reportError(kind: string, error: unknown) {
@@ -12,8 +14,8 @@ export function reportError(kind: string, error: unknown) {
   seen.add(key);
   const body = JSON.stringify({ kind, message: err.message, stack: err.stack, path: location.pathname, ua: navigator.userAgent });
   try {
-    if (!navigator.sendBeacon?.("/api/log", new Blob([body], { type: "application/json" }))) {
-      void fetch("/api/log", { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } }).catch(() => undefined);
+    if (__NATIVE__ || !navigator.sendBeacon?.("/api/log", new Blob([body], { type: "application/json" }))) {
+      void apiFetch("/api/log", { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } }).catch(() => undefined);
     }
   } catch {
     // Reportar nunca debe romper la app.
