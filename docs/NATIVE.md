@@ -5,11 +5,24 @@ no puede hacer. Requiere Xcode y un iPhone con iOS 18 o posterior.
 
 ```bash
 pnpm ios:sync    # compila la web en dist-native/ y la copia al proyecto de Xcode
-pnpm ios:open    # abre el proyecto; elegir el iPhone y pulsar Run (el equipo de firma ya está puesto)
+pnpm ios:open    # abre el proyecto en Xcode, para desarrollar o probar en el simulador
 ```
 
-Después de cambiar código web hay que repetir `ios:sync` y reinstalar: la app lleva los archivos dentro y no se
-actualiza sola como la PWA. El catálogo también es el del día en que se compiló.
+La app lleva los archivos web dentro y no se actualiza sola como la PWA: después de cambiar código hay que volver a
+instalarla. El catálogo también es el del día en que se compiló.
+
+## Instalar en el iPhone
+
+```bash
+pnpm ios:sync
+xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+  -destination generic/platform=iOS -derivedDataPath /tmp/watch-order-ios -allowProvisioningUpdates build
+~/projects/apps-iphone/firmar.py instalar /tmp/watch-order-ios/Build/Products/Release-iphoneos/App.app
+```
+
+`firmar.py` es un script de este Mac, fuera del repositorio: guarda la app compilada, la firma, la instala y le renueva
+la firma antes de que caduque. **No instalar con Run en Xcode la versión de uso diario:** el número de versión no cambia, así
+que la siguiente renovación volvería a poner la última que se instaló con el script.
 
 ## Qué añade
 
@@ -43,4 +56,7 @@ La app usa la suya, en `.env.native.local` (fuera de git): `VITE_FIREBASE_API_KE
 
 ## Límites de la cuenta gratuita de Apple
 
-La firma caduca a los 7 días: hay que volver a instalar (los datos se conservan). No hay avisos push.
+- La firma caduca a los 7 días. `firmar.py` la renueva solo si el Mac tiene la sesión iniciada y el iPhone está cerca;
+  `firmar.py estado` dice cuándo caduca. Los datos se conservan.
+- No hay avisos push.
+- Caben 3 apps firmadas así en el iPhone.
